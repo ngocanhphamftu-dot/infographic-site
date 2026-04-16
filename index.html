@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YouTube Infographic Library — Ngọc Anh Phạm</title>
+<meta name="description" content="Tóm tắt các video YouTube dài thành infographic dễ học, có deep-link timestamp">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#1A1310;--card:#2A211D;--coral:#E07254;--amber:#F5A623;--teal:#4EC9C0;--purple:#A374E8;--green:#5DC97A;--text:#F5E9DF;--muted:#8A7D74;--border:#3A332E}
+  body{background:var(--bg);color:var(--text);font-family:'Be Vietnam Pro',sans-serif;min-height:100vh}
+  .mono{font-family:'JetBrains Mono',monospace}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;transition:all .2s;overflow:hidden;display:block;text-decoration:none;color:inherit}
+  .card:hover{transform:translateY(-4px);border-color:var(--coral);box-shadow:0 12px 32px rgba(224,114,84,.15)}
+  .thumb{aspect-ratio:16/9;background:#1A1310;position:relative;overflow:hidden}
+  .thumb img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
+  .card:hover .thumb img{transform:scale(1.05)}
+  .thumb-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(26,19,16,.9),transparent 60%)}
+  .tag{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;background:rgba(224,114,84,.15);color:var(--coral);border:1px solid rgba(224,114,84,.3);border-radius:999px;font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--coral);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  .gradient-text{background:linear-gradient(135deg,var(--coral),var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent}
+</style>
+</head>
+<body>
+
+<!-- Hero -->
+<section class="max-w-6xl mx-auto px-6 pt-16 pb-10">
+  <div class="flex items-center gap-2 mb-4">
+    <span class="dot"></span>
+    <span class="tag">YouTube Infographic Library</span>
+  </div>
+  <h1 class="text-4xl md:text-6xl font-extrabold leading-tight mb-4">
+    Biến video YouTube dài thành<br>
+    <span class="gradient-text">infographic học tập</span>
+  </h1>
+  <p class="text-lg text-[color:var(--muted)] max-w-2xl">
+    Thư viện tóm tắt những video hay mình đã xem. Mỗi trang có deep-link timestamp — click vào chương nào là nhảy tới đúng phút đó trên YouTube.
+  </p>
+</section>
+
+<!-- Grid of videos -->
+<section class="max-w-6xl mx-auto px-6 pb-20">
+  <div class="flex items-center justify-between mb-6">
+    <h2 class="text-xl font-bold">📚 Thư viện</h2>
+    <span class="text-sm mono text-[color:var(--muted)]">1 infographic</span>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+
+    <!-- Card 1: Claude Code -->
+    <a href="/claude-code/" class="card">
+      <div class="thumb">
+        <img src="https://i.ytimg.com/vi/QoQBzR1NIqI/maxresdefault.jpg"
+             onerror="this.src='https://i.ytimg.com/vi/QoQBzR1NIqI/hqdefault.jpg'"
+             alt="Claude Code Full Course">
+        <div class="thumb-overlay"></div>
+        <span class="absolute bottom-3 right-3 mono text-xs bg-black/70 px-2 py-1 rounded">4:00:00</span>
+      </div>
+      <div class="p-5">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="tag" style="background:rgba(78,201,192,.15);color:var(--teal);border-color:rgba(78,201,192,.3)">Coding • AI</span>
+        </div>
+        <h3 class="font-bold text-lg mb-1.5 leading-snug">Claude Code Full Course</h3>
+        <p class="text-sm text-[color:var(--muted)] mb-3 line-clamp-2">Khoá học 4 tiếng về Claude Code — CLI, agent, MCP, skills, sub-agents, deploy.</p>
+        <div class="flex items-center justify-between text-xs mono text-[color:var(--muted)]">
+          <span>36 chapters</span>
+          <span class="text-[color:var(--coral)] font-semibold">Đọc infographic →</span>
+        </div>
+      </div>
+    </a>
+
+    <!-- Template cho video tiếp theo — chỉ cần copy đoạn này và đổi thông tin -->
+    <!--
+    <a href="/video-2/" class="card">
+      <div class="thumb">
+        <img src="https://i.ytimg.com/vi/VIDEO_ID/maxresdefault.jpg"
+             onerror="this.src='https://i.ytimg.com/vi/VIDEO_ID/hqdefault.jpg'" alt="Title">
+        <div class="thumb-overlay"></div>
+        <span class="absolute bottom-3 right-3 mono text-xs bg-black/70 px-2 py-1 rounded">HH:MM:SS</span>
+      </div>
+      <div class="p-5">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="tag" style="background:rgba(245,166,35,.15);color:var(--amber);border-color:rgba(245,166,35,.3)">Topic</span>
+        </div>
+        <h3 class="font-bold text-lg mb-1.5 leading-snug">Tiêu đề video</h3>
+        <p class="text-sm text-[color:var(--muted)] mb-3 line-clamp-2">Mô tả ngắn 1–2 câu.</p>
+        <div class="flex items-center justify-between text-xs mono text-[color:var(--muted)]">
+          <span>N chapters</span>
+          <span class="text-[color:var(--coral)] font-semibold">Đọc infographic →</span>
+        </div>
+      </div>
+    </a>
+    -->
+
+    <!-- Card placeholder "coming soon" -->
+    <div class="card" style="opacity:.5;cursor:default">
+      <div class="thumb" style="background:linear-gradient(135deg,#2A211D,#1A1310);display:flex;align-items:center;justify-content:center">
+        <span class="text-5xl opacity-30">📺</span>
+      </div>
+      <div class="p-5">
+        <h3 class="font-bold text-lg mb-1.5">Video tiếp theo...</h3>
+        <p class="text-sm text-[color:var(--muted)]">Đang xử lý. Quay lại sớm nhé!</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="border-t border-[color:var(--border)] py-8 mt-10">
+  <div class="max-w-6xl mx-auto px-6 text-center text-sm text-[color:var(--muted)]">
+    Made with <span class="text-[color:var(--coral)]">♥</span> by Ngọc Anh Phạm · Powered by Cloudflare Pages
+  </div>
+</footer>
+
+</body>
+</html>

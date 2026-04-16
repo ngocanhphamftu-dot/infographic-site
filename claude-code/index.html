@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<!-- DEMO: Infographic chi tiết tóm tắt video Claude Code Full Course (Nick Saraev) -->
+<html lang="vi" x-data="app()" x-init="init()">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code Full Course – Nick Saraev | Toàn tập 4 giờ</title>
+<meta name="description" content="Infographic tóm tắt khoá học Claude Code 4 tiếng của Nick Saraev: setup, CLAUDE.md, build thực tế, skills, MCP, sub-agents, agent teams, deploy.">
+
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+<script defer src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/countup.js@2/dist/countUp.umd.js"></script>
+
+<script>
+tailwind.config = { theme: { extend: {
+  fontFamily: { sans:['Be Vietnam Pro','system-ui','sans-serif'], mono:['JetBrains Mono','monospace'] },
+  colors: {
+    bg:{DEFAULT:'#1A1310',1:'#241E1A',2:'#2E2723',3:'#3A332E',4:'#4A413B'},
+    coral:{DEFAULT:'#E07254',light:'#F09A81',dark:'#B85940'},
+    amber:{DEFAULT:'#F5A623',light:'#FBCA72',dark:'#D4891A'},
+    teal:{DEFAULT:'#4EC9C0',light:'#85DBD5',dark:'#33A9A0'},
+    purple:{DEFAULT:'#A374E8',light:'#C5A3F0',dark:'#7B52C4'},
+    green:{DEFAULT:'#5DC97A',light:'#89D99A',dark:'#3FA85A'},
+    txt:{1:'#F5EFE8',2:'#C9BFB6',3:'#8A7D74',4:'#5A504A'}
+  }
+}}}
+</script>
+
+<style>
+[x-cloak]{display:none!important}
+body{font-family:'Be Vietnam Pro',system-ui,sans-serif;background:#1A1310;color:#F5EFE8;margin:0;line-height:1.6}
+h1,h2,h3,h4{margin-top:0}
+img{max-width:100%;height:auto}
+#progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,#E07254,#F5A623);z-index:9999;transition:width 0.1s}
+.panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows 0.35s ease}
+.panel.open{grid-template-rows:1fr}
+.panel > div{overflow:hidden}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:#1A1310}
+::-webkit-scrollbar-thumb{background:#4A413B;border-radius:3px}
+.code-tag{background:#2E2723;border:1px solid #4A413B;padding:2px 8px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:0.78rem;color:#F09A81}
+.tag{display:inline-block;padding:2px 10px;border-radius:20px;font-size:0.72rem;font-weight:600;letter-spacing:0.04em;text-transform:uppercase}
+.sec-divider{border:none;border-top:1px solid #3A332E;margin:0}
+.grad-coral{background:linear-gradient(135deg,#E07254,#F5A623);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.grad-teal{background:linear-gradient(135deg,#4EC9C0,#A374E8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.ts{font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:#8A7D74;background:#2E2723;padding:2px 7px;border-radius:4px;white-space:nowrap;text-decoration:none;transition:color 0.15s,background 0.15s}
+a.ts:hover{color:#E07254;background:#3A332E}
+.yt-link{display:inline-flex;align-items:center;gap:4px;color:#8A7D74;font-size:0.7rem;transition:color 0.15s;text-decoration:none}
+.yt-link:hover{color:#E07254}
+.yt-link svg{width:12px;height:12px}
+.hover-card{transition:transform 0.2s,border-color 0.2s}
+.hover-card:hover{transform:translateY(-2px);border-color:#6A5D56!important}
+.navbar{position:sticky;top:0;z-index:50;background:rgba(36,30,26,0.85);backdrop-filter:blur(10px);border-bottom:1px solid #3A332E}
+.no-scrollbar::-webkit-scrollbar{display:none}
+.no-scrollbar{scrollbar-width:none}
+@media print{nav,#progress,#back-top{display:none}.panel{grid-template-rows:1fr!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important}}
+</style>
+</head>
+<body>
+
+<div id="progress" :style="`width:${scrollPct}%`"></div>
+
+<!-- ═══════════ NAV ═══════════ -->
+<nav class="navbar">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
+    <a href="#hero" class="font-bold text-sm text-txt-1 shrink-0">📺 Claude Code</a>
+    <div class="overflow-x-auto flex gap-4 text-xs text-txt-3 no-scrollbar">
+      <template x-for="s in navSections" :key="s.id">
+        <a :href="'#'+s.id" :class="activeSection===s.id ? 'text-coral font-semibold' : 'hover:text-txt-1'"
+           class="whitespace-nowrap transition-colors" x-text="s.label"></a>
+      </template>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════ HERO ═══════════ -->
+<section id="hero" class="scroll-mt-16 relative overflow-hidden"
+         style="background:linear-gradient(160deg,#1A1310 0%,#231810 50%,#1A1310 100%)">
+  <div class="absolute inset-0 opacity-5"
+       style="background-image:linear-gradient(#E07254 1px,transparent 1px),linear-gradient(90deg,#E07254 1px,transparent 1px);background-size:48px 48px"></div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20 relative">
+    <div class="grid md:grid-cols-2 gap-10 items-center">
+      <div data-aos="fade-right">
+        <div class="flex items-center gap-2 mb-4">
+          <span class="tag bg-coral/20 text-coral">YouTube • 2026</span>
+          <span class="tag bg-bg-2 text-txt-3">Nick Saraev</span>
+        </div>
+        <h1 class="text-3xl md:text-5xl font-extrabold leading-tight mb-4">
+          <span class="grad-coral">Claude Code</span><br>Full Course – 4 Giờ
+        </h1>
+        <p class="text-txt-2 text-base md:text-lg mb-6 leading-relaxed">
+          Khoá học toàn diện nhất về Claude Code cho người mới: từ cài đặt đến build sản phẩm thật, tự động hoá công việc và deploy production. Nick Saraev – founder kiếm <strong class="text-coral">$4M+ mỗi năm</strong> với AI – chia sẻ toàn bộ workflow hàng ngày trong 4 tiếng, 36 chương.
+        </p>
+        <a href="https://www.youtube.com/watch?v=QoQBzR1NIqI" target="_blank" rel="noopener"
+           class="inline-flex items-center gap-2 bg-coral hover:bg-coral-dark text-white font-semibold px-5 py-2.5 rounded-lg transition-colors text-sm">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 00.5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 002.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 002.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4L15.8 12l-6.2 3.6z"/></svg>
+          Xem trên YouTube
+        </a>
+      </div>
+
+      <div data-aos="fade-left" data-aos-delay="100">
+        <a href="https://www.youtube.com/watch?v=QoQBzR1NIqI" target="_blank"
+           class="block relative rounded-2xl overflow-hidden mb-6 border border-bg-4 bg-bg-2" style="aspect-ratio:16/9">
+          <img src="https://i.ytimg.com/vi/QoQBzR1NIqI/maxresdefault.jpg" alt="Claude Code Full Course thumbnail"
+               class="w-full h-full object-cover"
+               onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/QoQBzR1NIqI/hqdefault.jpg';">
+          <div class="absolute inset-0 bg-gradient-to-t from-bg/80 to-transparent flex items-end p-4">
+            <div class="text-xs text-txt-2 font-mono">~4:10:00 • 36 chương</div>
+          </div>
+        </a>
+        <div class="grid grid-cols-3 gap-3">
+          <div class="bg-bg-2 border border-bg-4 rounded-xl p-4 text-center">
+            <div class="text-2xl font-extrabold text-coral" id="stat-1">0</div>
+            <div class="text-xs text-txt-3 mt-1">$/năm lợi nhuận</div>
+          </div>
+          <div class="bg-bg-2 border border-bg-4 rounded-xl p-4 text-center">
+            <div class="text-2xl font-extrabold text-amber" id="stat-2">0</div>
+            <div class="text-xs text-txt-3 mt-1">học viên</div>
+          </div>
+          <div class="bg-bg-2 border border-bg-4 rounded-xl p-4 text-center">
+            <div class="text-2xl font-extrabold text-teal" id="stat-3">0</div>
+            <div class="text-xs text-txt-3 mt-1">chương</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="sec-divider">
+
+<!-- ═══════════ OVERVIEW ═══════════ -->
+<section id="overview" class="scroll-mt-16 bg-bg">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+    <div class="text-center mb-10" data-aos="fade-up">
+      <div class="tag bg-purple/20 text-purple mb-3">Tổng quan</div>
+      <h2 class="text-2xl md:text-3xl font-extrabold">Bạn sẽ học được gì?</h2>
+      <p class="text-txt-2 mt-2 max-w-2xl mx-auto text-sm">10 chủ đề lớn – từ zero đến deploy production với Claude Code</p>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3" data-aos="fade-up" data-aos-delay="100">
+      <template x-for="t in topics" :key="t.id">
+        <a :href="'#'+t.id" class="hover-card bg-bg-1 border border-bg-4 rounded-xl p-4 flex flex-col items-center text-center gap-2 cursor-pointer no-underline">
+          <div class="text-2xl" x-text="t.icon"></div>
+          <div class="text-xs font-semibold text-txt-1 leading-tight" x-text="t.label"></div>
+          <div class="text-xs text-txt-3" x-text="t.chapters"></div>
+        </a>
+      </template>
+    </div>
+  </div>
+</section>
+
+<hr class="sec-divider">
+
+<!-- ═══════════ 1. SETUP & IDE ═══════════ -->
+<section id="setup" class="scroll-mt-16 bg-bg-1">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+    <div class="flex items-start gap-4 mb-10" data-aos="fade-up">
+      <div class="w-10 h-10 rounded-xl bg-coral/20 flex items-center justify-center text-xl shrink-0">🚀</div>
+      <div>
+        <div class="tag bg-coral/20 text-coral mb-2">Chương 1–7</div>
+        <h2 class="text-2xl md:text-3xl font-extrabold">Cài đặt & Khởi đầu</h2>
+        <p class="text-txt-2 text-sm mt-1">Từ mua tài khoản Pro đến mở Claude Code lần đầu – mọi thứ cần biết để bắt đầu</p>
+        <a :href="ytAt(topicTs('setup'))" target="_blank" rel="noopener" class="yt-link mt-2 inline-flex">
+          <svg fill="currentColor" viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 00.5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 002.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 002.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4L15.8 12l-6.2 3.6z"/></svg>
+          <span>Xem từ <span x-text="topicTs('setup')" class="font-mono"></span> trên YouTube</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- 5-step setup timeline -->
+    <div class="mb-12" data-aos="fade-up">
+      <h3 class="text-sm font-bold text-txt-3 uppercase tracking-widest mb-6">Quy trình cài đặt</h3>
+      <div class="relative">
+        <div class="hidden md:block absolute top-6 left-0 right-0 h-0.5 bg-bg-4" style="margin:0 40px"></div>
+        <div class="flex flex-col md:flex-row gap-6">
+          <template x-for="(step,i) in setupSteps" :key="i">
+            <div class="relative flex-1 pl-12 md:pl-0 md:text-center" data-aos="fade-up" :data-aos-delay="i*80">
+              <div class="absolute left-3 md:left-1/2 md:-translate-x-1/2 top-0 md:top-4 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white"
+                   :style="`background:${step.color}`" x-text="i+1"></div>
+              <div class="md:mt-12">
+                <div class="font-semibold text-sm text-txt-1" x-text="step.title"></div>
+                <div class="text-xs text-txt-2 mt-1 leading-relaxed" x-text="step.desc"></div>
+              </div>
+            </div>
+          </template>
+        </div>
+      </div>
+    </div>
+
+    <!-- IDE Comparison -->
+    <div class="mb-10" data-aos="fade-up">
+      <h3 class="text-sm font-bold text-txt-3 uppercase tracking-widest mb-6">So sánh 3 IDE phổ biến</h3>
+      <div class="grid md:grid-cols-3 gap-4">
+        <template x-for="ide in ides" :key="ide.name">
+          <div class="hover-card border rounded-xl p-5" :style="`border-color:${ide.color}40;background:${ide.color}08`">
+            <div class="flex items-center justify-between mb-3">
+              <div class="font-bold text-txt-1" x-text="ide.name"></div>
+              <span class="tag" :style="`background:${ide.color}20;color:${ide.color}`" x-text="ide.badge"></span>
+            </div>
+            <div class="text-xs text-txt-2 leading-relaxed mb-3" x-text="ide.desc"></div>
+            <ul class="space-y-1">
+              <template x-for="pro in ide.pros" :key="pro">
+                <li class="flex items-start gap-1.5 text-xs text-txt-2">
+                  <span class="text-green shrink-0 mt-0.5">✓</span><span x-text="pro"></span>
+                </li>
+              </template>
+            </ul>
+            <div x-show="ide.con" class="mt-3 pt-3 border-t border-bg-4">
+              <div class="flex items-start gap-1.5 text-xs text-txt-3">
+                <span class="shrink-0 mt-0.5">→</span><span x-text="ide.con"></span>
+              </div>
+            </div>
+          </div>
+        </template>
+      </div>
+    </div>
+
+    <!-- Chapter accordion -->
+    <div class="space-y-2" data-aos="fade-up">
+      <h3 class="text-sm font-bold text-txt-3 uppercase tracking-widest mb-4">Chapter chi tiết</h3>
+      <template x-for="ch in setupChapters" :key="ch.ts">
+        <div x-data="{open:false}" class="bg-bg-2 border border-bg-4 rounded-xl">
+          <div class="w-full flex items-center justify-between px-4 py-3 gap-3">
+            <a :href="ytAt(ch.ts)" target="_blank" rel="noopener" class="ts" @click.stop
+               :title="'Mở YouTube tại ' + ch.ts" x-text="ch.ts"></a>
+            <button @click="open=!open" class="flex-1 flex items-center justify-between text-left min-h-[44px] gap-2">
+              <span class="text-sm font-medium text-txt-1" x-text="ch.title"></span>
+              <svg :class="open && 'rotate-180'" class="w-4 h-4 text-txt-3 transition-transform shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+          </div>
+          <div class="panel" :class="open && 'open'">
+            <div><div class="px-4 pb-4 text-xs text-txt-2 leading-relaxed border-t border-bg-3 pt-3" x-html="ch.content"></div></div>
+          </div>
+        </div>
+      </template>
+    </div>
+  </div>
+</section>
+
+<hr class="sec-divider">
+
+<!-- ═══════════ 2. CLAUDE.MD ═══════════ -->
+<section id="claudemd" class="scroll-mt-16 bg-bg">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+    <div class="flex items-start gap-4 mb-10" data-aos="fade-up">
+      <div class="w-10 h-10 rounded-xl bg-amber/20 flex items-center justify-center text-xl shrink-0">🧠</div>
+      <div>
+        <div class="tag bg-amber/20 text-amber mb-2">Chương 9–11</div>
+        <h2 class="text-2xl md:text-3xl font-extrabold">CLAUDE.md – Não của dự án</h2>
+        <p class="text-txt-2 text-sm mt-1">File hướng dẫn tập trung – giảm token, tăng chất lượng, giữ context nhất quán</p>
+        <a :href="ytAt(topicTs('claudemd'))" target="_blank" rel="noopener" class="yt-link mt-2 inline-flex">
+          <svg fill="currentColor" viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 00.5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 002.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 002.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4L15.8 12l-6.2 3.6z"/></svg>
+          <span>Xem từ <span x-text="topicTs('claudemd')" class="font-mono"></span> trên YouTube</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- 3-tier PYRAMID -->
+    <div class="mb-12" data-aos="fade-up">
+      <h3 class="text-sm font-bold text-txt-3 uppercase tracking-widest mb-6">3 tầng CLAUDE.md</h3>
+      <div class="flex flex-col items-center gap-2 max-w-2xl mx-auto">
+        <div class="w-full md:w-2/5 rounded-xl p-4 text-center border"
+             style="background:#E0725420;border-color:#E0725440">
+          <div class="text-xs font-bold text-coral mb-1">Tầng 1 · Enterprise</div>
+          <div class="text-xs text-txt-2">Quản lý hệ thống – chỉ cho license doanh nghiệp. Ghi đè tất cả bên dưới.</div>
+        </div>
+        <svg class="w-4 h-4 text-txt-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        <div class="w-full md:w-3/5 rounded-xl p-4 text-center border"
+             style="background:#F5A62320;border-color:#F5A62340">
+          <div class="text-xs font-bold text-amber mb-1">Tầng 2 · Global (~/.claude/CLAUDE.md)</div>
+          <div class="text-xs text-txt-2">Rules áp dụng cho mọi workspace trên máy. Guardrails, style, xưng hô, công cụ ưa dùng.</div>
+        </div>
+        <svg class="w-4 h-4 text-txt-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        <div class="w-full md:w-4/5 rounded-xl p-4 text-center border"
+             style="background:#4EC9C020;border-color:#4EC9C040">
+          <div class="text-xs font-bold text-teal mb-1">Tầng 3 · Project (.claude/CLAUDE.md)</div>
+          <div class="text-xs text-txt-2">Cụ thể cho từng repo – tech stack, deploy target, naming conventions, forbidden actions.</div>
+        </div>
+      </div>
+      <p class="text-center text-xs text-txt-3 mt-4">Ba tầng merge theo thứ tự ưu tiên từ trên xuống. <span class="code-tag">/init</span> tự sinh tầng 3 bằng cách đọc codebase.</p>
+    </div>
+
+    <!-- Primacy bias + File size -->
+    <div class="grid md:grid-cols-2 gap-6 mb-12" data-aos="fade-up">
+      <div class="bg-bg-2 border border-bg-4 rounded-xl p-5">
+        <h4 class="font-bold text-sm text-txt-1 mb-3">Primacy & Recency Bias</h4>
+        <div class="flex gap-1 items-end h-12 mb-2">
+          <div class="flex-1 rounded bg-coral" style="height:70%"></div>
+          <div class="flex-1 rounded bg-bg-4" style="height:35%"></div>
+          <div class="flex-1 rounded bg-bg-4" style="height:25%"></div>
+          <div class="flex-1 rounded bg-bg-4" style="height:20%"></div>
+          <div class="flex-1 rounded bg-bg-4" style="height:20%"></div>
+          <div class="flex-1 rounded bg-amber" style="height:45%"></div>
+        </div>
+        <div class="flex justify-between text-xs text-txt-3">
+          <span class="text-coral">Đầu prompt</span>
+          <span>Giữa prompt</span>
+          <span class="text-amber">Cuối prompt</span>
+        </div>
+        <p class="text-xs text-txt-2 mt-3">Đặt guardrail quan trọng nhất <strong class="text-coral">lên đầu</strong> – Claude nhớ nhiều nhất. Giữa prompt bị quên nhiều nhất.</p>
+      </div>
+      <div class="bg-bg-2 border border-bg-4 rounded-xl p-5">
+        <h4 class="font-bold text-sm text-txt-1 mb-3">Kích thước lý tưởng</h4>
+        <div class="space-y-2">
+          <div class="flex items-center gap-2">
+            <div class="h-2 rounded" style="width:20%;background:#5DC97A"></div>
+            <span class="text-xs text-txt-2">200–500 dòng: tối ưu</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="h-2 rounded" style="width:60%;background:#F5A623"></div>
+            <span class="text-xs text-txt-2">500–1000 dòng: cẩn thận</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="h-2 rounded" style="width:100%;background:#E07254"></div>
+            <span class="text-xs text-txt-2">Trên 1000 dòng: tốn token, giảm chất lượng</span>
+          </div>
+        </div>
+        <p class="text-xs text-txt-2 mt-3">CLAUDE.md được inject vào <em>mọi</em> session – mỗi token thêm vào là tiền thực sự bỏ ra.</p>
+      </div>
+    </div>
+
+    <!-- Do / Don't TABS -->
+    <div x-data="{tab:'do'}" data-aos="fade-up">
+      <h3 class="text-sm font-bold text-txt-3 uppercase tracking-widest mb-4">Do &amp; Don't với CLAUDE.md</h3>
+      <div class="flex gap-1 mb-4">
+        <button @click="tab='do'" :class="tab==='do' ? 'bg-green/20 text-green border-green/50' : 'bg-bg-2 text-txt-3 border-bg-4'"
+                class="px-4 py-1.5 text-xs font-semibold border rounded-lg min-h-[36px]">✓ Nên làm</button>
+        <button @click="tab='dont'" :class="tab==='dont' ? 'bg-coral/20 text-coral border-coral/50' : 'bg-bg-2 text-txt-3 border-bg-4'"
+                class="px-4 py-1.5 text-xs font-semibold border rounded-lg min-h-[36px]">✗ Không nên</button>
+      </div>
+      <div x-show="tab==='do'" class="grid sm:grid-cols-2 gap-2">
+        <template x-for="item in claudeDos" :key="item">
+          <div class="bg-green/5 border border-green/20 rounded-lg px-4 py-2 text-xs text-txt-2 flex items-start gap-2">
+            <span class="text-green shrink-0">✓</span><span x-text="item"></span>
+          </div>
+        </template>
+      </div>
+      <div x-show="tab==='dont'" class="grid sm:grid-cols-2 gap-2">
+        <template x-for="item in claudeDonts" :key="item">
+          <div class="bg-coral/5 border border-coral/20 rounded-lg px-4 py-2 text-xs text-txt-2 flex items-start gap-2">
+            <span class="text-coral shrink-0">✗</span><span x-text="item"></span>
+          </div>
+        </template>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="sec-divider">
+
+<!-- ═══════════ 3. BUILD THỰC TẾ ═══════════ -->
+<section id="build" class="scroll-mt-16 bg-bg-1">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+    <div class="flex items-start gap-4 mb-10" data-aos="fade-up">
+      <div class="w-10 h-10 rounded-xl bg-teal/20 flex items-center justify-center text-xl shrink-0">⚒️</div>
+      <div>
+        <div class="tag bg-teal/20 text-teal mb-2">Chương 8, 10–11, 14–18</div>
+        <h2 class="text-2xl md:text-3xl font-extrabold">Build thực tế</h2>
+        <p class="text-txt-2 text-sm mt-1">Web app, proposal generator, Stripe + Supabase – và tại sao Verification Loop là bắt buộc</p>
+        <a :href="ytAt(topicTs('build'))" target="_blank" rel="noopener" class="yt-link mt-2 inline-flex">
+          <svg fill="currentColor" viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 00.5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 002.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 002.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4L15.8 12l-6.2 3.6z"/></svg>
+          <span>Xem từ <span x-text="topicTs('build')" class="font-mono"></span> trên YouTube</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Plan Mode vs Build ngay -->
+    <div class="mb-12" data-aos="fade-up">
+      <h3 class="text-sm font-bold text-txt-3 uppercase tracking-widest mb-6">Plan Mode vs. Build ngay</h3>
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="bg-coral/5 border border-coral/20 rounded-xl p-5">
+          <div class="flex items-center gap-2 mb-4">
+            <div class="w-6 h-6 rounded-full bg-coral/20 text-coral text-xs flex items-center justify-center font-bold">✗</div>
+            <h4 class="font-bold text-sm text-coral">Build ngay – không plan</h4>
+          </div>
+          <div class="space-y-2 text-xs text-txt-2">
+            <div class="flex items-center gap-2"><span class="tag bg-bg-3 text-txt-3">15 phút</span> Build</div>
+            <div class="flex items-center gap-2"><span class="tag bg-bg-3 text-txt-3">5 phút</span> Test → phát hiện sai hướng</div>
+            <div class="flex items-center gap-2"><span class="tag bg-bg-3 text-txt-3">15 phút</span> Rebuild</div>
+            <div class="flex items-center gap-2"><span class="tag bg-bg-3 text-txt-3">≥5 lần</span> Retry loop</div>
+          </div>
+          <div class="mt-4 pt-4 border-t border-bg-4">
+            <div class="text-sm font-bold text-coral">~35+ phút + nhiều token lãng phí</div>
+          </div>
+        </div>
+        <div class="bg-green/5 border border-green/20 rounded-xl p-5">
+          <div class="flex items-center gap-2 mb-4">
+            <div class="w-6 h-6 rounded-full bg-green/20 text-green text-xs flex items-center justify-center font-bold">✓</div>
+            <h4 class="font-bold text-sm text-green">Plan Mode trước</h4>
+          </div>
+          <div class="space-y-2 text-xs text-txt-2">
+            <div class="flex items-center gap-2"><span class="tag bg-bg-3 text-txt-3">5 phút</span> Plan Mode – khám phá approach</div>
+            <div class="flex items-center gap-2"><span class="tag bg-bg-3 text-txt-3">5 phút</span> Plan phát hiện vấn đề → fix ngay</div>
+            <div class="flex items-center gap-2"><span class="tag bg-bg-3 text-txt-3">5–15 phút</span> Build theo plan đã validate</div>
+          </div>
+          <div class="mt-4 pt-4 border-t border-bg-4">
+            <div class="text-sm font-bold text-green">~10–20 phút + ít token hơn nhiều</div>
+          </div>
+        </div>
+      </div>
+      <p class="text-center text-xs text-txt-3 mt-4">Trong Plan Mode, Claude chỉ đọc + research – không sửa file. Mọi thay đổi trong "không gian lý thuyết" là miễn phí về thời gian thực.</p>
+    </div>
+
+    <!-- Verification loop -->
+    <div class="mb-12" data-aos="fade-up">
+      <h3 class="text-sm font-bold text-txt-3 uppercase tracking-widest mb-6">Verification Loop – bắt buộc</h3>
+      <div class="flex flex-col md:flex-row gap-3 items-stretch">
+        <template x-for="(v,i) in verifySteps" :key="i">
+          <div class="flex-1 flex flex-col items-center text-center">
+            <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm mb-2"
+                 :style="`background:${v.color}30;color:${v.color}`" x-text="i+1"></div>
+            <div class="text-xs font-semibold text-txt-1 mb-1" x-text="v.step"></div>
+            <div class="text-xs text-txt-3" x-text="v.desc"></div>
+            <div x-show="i < verifySteps.length - 1" class="hidden md:block mt-auto pt-2 text-txt-4 text-lg">→</div>
+          </div>
+        </template>
+      </div>
+      <div class="mt-4 bg-bg-2 border border-amber/30 rounded-xl p-4 text-xs text-txt-2">
+        <strong class="text-amber">Nguyên tắc cốt lõi:</strong> Claude giỏi build nhưng <em>không tự kiểm tra</em> độ chính xác output. Bạn cần loop feedback – screenshot so sánh, test thực tế, log kiểm tra – để đảm bảo chất lượng. Không có loop này, kết quả sẽ ngẫu nhiên.
+      </div>
+    </div>
+
+    <!-- Case Study: Proposal Generator -->
+    <div data-aos="fade-up">
+      <h3 class="text-sm font-bold text-txt-3 uppercase tracking-widest mb-6">Case Study: Proposal Generator App</h3>
+      <div class="grid md:grid-cols-2 gap-4 mb-4">
+        <div class="bg-bg-2 border border-bg-4 rounded-xl p-5">
+          <div class="tag bg-teal/20 text-teal text-xs mb-3">Stack</div>
+          <ul class="space-y-1.5 text-xs text-txt-2">
+            <li class="flex gap-2"><span class="code-tag">Frontend</span> Next.js + Tailwind + shadcn/ui</li>
+            <li class="flex gap-2"><span class="code-tag">Database</span> Supabase (auth + storage)</li>
+            <li class="flex gap-2"><span class="code-tag">Payment</span> Stripe (sandbox test mode)</li>
+            <li class="flex gap-2"><span class="code-tag">AI</span> Claude Opus (generate content)</li>
+            <li class="flex gap-2"><span class="code-tag">Deploy</span> Netlify</li>
+          </ul>
+        </div>
+        <div class="bg-bg-2 border border-bg-4 rounded-xl p-5">
+          <div class="tag bg-purple/20 text-purple text-xs mb-3">Tính năng</div>
+          <ul class="space-y-1.5 text-xs text-txt-2">
+            <li>• Dashboard quản lý proposals</li>
+            <li>• AI generate nội dung từ brief</li>
+            <li>• Client xem qua public URL</li>
+            <li>• Ký điện tử + thanh toán Stripe</li>
+            <li>• Design Apple-esque, minimal</li>
+          </ul>
+        </div>
+      </div>
+      <div class="bg-bg-2 border border-bg-4 rounded-xl p-5 text-xs text-txt-2">
+        <strong class="text-txt-1 block mb-2">Workflow thực tế:</strong>
+        <ol class="space-y-1.5 list-decimal list-inside">
+          <li>Voice dump yêu cầu vào text → Claude format thành spec document</li>
+          <li>Plan Mode phân tích stack, hỏi clarifying questions (GUI interactive)</li>
+          <li>Nick cung cấp Supabase keys, Stripe keys trong lúc Claude build</li>
+          <li>Claude build xong → Nick test UI từng trang, feedback bằng text tự nhiên</li>
+          <li>SQL migration chạy tay qua Supabase SQL editor</li>
+          <li>Lặp feedback → fix → test cho đến khi ưng ý</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="sec-divider">
+
+<!-- ═══════════ 4. .CLAUDE DIRECTORY ═══════════ -->
+<section id="dotclaude" class="scroll-mt-16 bg-bg">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+    <div class="flex items-start gap-4 mb-10" data-aos="fade-up">
+      <div class="w-10 h-10 rounded-xl bg-purple/20 flex items-center justify-center text-xl shrink-0">📁</div>
+      <div>
+        <div class="tag bg-purple/20 text-purple mb-2">Chương 12–13</div>
+        <h2 class="text-2xl md:text-3xl font-extrabold">Thư mục .claude – Advanced Features</h2>
+        <p class="text-txt-2 text-sm mt-1">Ít hơn 10% user biết đến – unlock toàn bộ sức mạnh của Claude Code</p>
+        <a :href="ytAt(topicTs('dotclaude'))" target="_blank" rel="noopener" class="yt-link mt-2 inline-flex">
+          <svg fill="currentColor" viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 00.5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 002.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 002.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4L15.8 12l-6.2 3.6z"/></svg>
+          <span>Xem từ <span x-text="topicTs('dotclaude')" class="font-mono"></span> trên YouTube</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Folder tree + features grid -->
+    <div class="grid md:grid-cols-2 gap-8 mb-12" data-aos="fade-up">
+      <div class="bg-bg-2 border border-bg-4 rounded-xl p-5 font-mono text-xs">
+        <div class="text-txt-3 mb-3">Cấu trúc đầy đủ nhất</div>
+        <div class="space-y-1">
+          <div class="text-amber">~/.claude/</div>
+          <div class="pl-4 text-txt-2">├── CLAUDE.md <span class="text-txt-4"># global rules</span></div>
+          <div class="pl-4 text-txt-2">├── CLAUDE.local.md <span class="text-txt-4"># gitignored</span></div>
+          <div class="pl-4 text-txt-2">└── memory.md <span class="text-txt-4"># auto-injected notes</span></div>
+          <div class="text-coral mt-2">.claude/ <span class="text-txt-4 font-sans">(per project)</span></div>
+          <div class="pl-4 text-txt-2">├── CLAUDE.md</div>
+          <div class="pl-4 text-txt-2">├── settings.json <span class="text-txt-4"># hooks + permissions</span></div>
+          <div class="pl-4 text-txt-2">├── settings.local.json</div>
+          <div class="pl-4 text-teal">├── rules/</div>
+          <div class="pl-8 text-txt-2">├── workflow.md</div>
+          <div class="pl-8 text-txt-2">├── code-style.md</div>
+          <div class="pl-8 text-txt-2">└── security.md</div>
+          <div class="pl-4 text-green">├── skills/</div>
+          <div class="pl-8 text-txt-2">├── scrape-leads.md</div>
+          <div class="pl-8 text-txt-2">└── shop-amazon.md</div>
+          <div class="pl-4 text-purple">├── agents/</div>
+          <div class="pl-8 text-txt-2">└── reviewer.md</div>
+          <div class="pl-4 text-txt-2">└── .mcp.json <span class="text-txt-4"># MCP servers</span></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <template x-for="feat in dotClaudeFeatures" :key="feat.name">
+          <div class="hover-card bg-bg-2 border border-bg-4 rounded-xl p-4">
+            <div class="text-lg mb-1" x-text="feat.icon"></div>
+            <div class="font-bold text-xs text-txt-1 mb-1" x-text="feat.name"></div>
+            <div class="text-xs text-txt-3 leading-relaxed" x-text="feat.desc"></div>
+          </div>
+        </template>
+      </div>
+    </div>
+
+    <!-- 4 Permission Modes -->
+    <div data-aos="fade-up">
+      <h3 class="text-sm font-bold text-txt-3 uppercase tracking-widest mb-6">4 Chế độ Permissions</h3>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <template x-for="mode in permModes" :key="mode.name">
+          <div class="hover-card border rounded-xl p-4" :style="`border-color:${mode.color}40;background:${mode.color}08`">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-bold text-sm" :style="`color:${mode.color}`" x-text="mode.name"></span>
+              <span class="text-lg" x-text="mode.icon"></span>
+            </div>
+            <div class="text-xs text-txt-2 leading-relaxed mb-3" x-text="mode.desc"></div>
+            <div class="text-xs text-txt-3" x-text="mode.best"></div>
+          </div>
+        </template>
+      </div>
+      <div class="mt-4 bg-bg-2 border border-coral/30 rounded-xl p-4 text-xs text-txt-2">
+        <strong class="text-coral">Cảnh báo Bypass:</strong> Có trường hợp thật Claude chạy <span class="code-tag">sudo rm -rf</span> vì hiểu sai yêu cầu và xoá toàn bộ ổ cứng. Xác suất thấp nhưng có thật. Chỉ dùng Bypass trong sandbox hoặc khi bạn hiểu rõ rủi ro.
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="sec-divider">
+
+<!-- ═══════════ 5. CONTEXT & TOKEN ═══════════ -->
+<section id="context" class="scroll-mt-16 bg-bg-1">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+    <div class="flex items-start gap-4 mb-10" data-aos="fade-up">
+      <div class="w-10 h-10 rounded-xl bg-green/20 flex items-center justify-center text-xl shrink-0">📊</div>
+      <div>
+        <div class="tag bg-green/20 text-green mb-2">Chương 19–21</div>
+        <h2 class="text-2xl md:text-3xl font-extrabold">Quản lý Context & Token</h2>
+        <p class="text-txt-2 text-sm mt-1">Token là tiền – context rot là kẻ thù lớn nhất của chất lượng output</p>
+        <a :href="ytAt(topicTs('context'))" target="_blank" rel="noopener" class="yt-link mt-2 inline-flex">
+          <svg fill="currentColor" viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 00.5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 002.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 002.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4L15.8 12l-6.2 3.6z"/></svg>
+          <span>Xem từ <span x-text="topicTs('context')" class="font-mono"></span> trên YouTube</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-8 mb-12" data-aos="fade-up">
+      <!-- Context breakdown bars -->
+      <div class="bg-bg-2 border border-bg-4 rounded-xl p-5">
+        <h4 class="text-sm font-bold text-txt-1 mb-4">Phân bổ context window thực tế</h4>
+        <div class="space-y-2">
+          <template x-for="ctx in contextBreakdown" :key="ctx.name">
+            <div class="flex items-center gap-3">
+              <div class="w-28 shrink-0 text-xs text-txt-2" x-text="ctx.name"></div>
+              <div class="flex-1 bg-bg-3 rounded-full h-2 overflow-hidden">
+                <div class="h-full rounded-full" :style="`width:${ctx.pct}%;background:${ctx.color}`"></div>
+              </div>
+              <div class="text-xs font-mono text-txt-2 w-10 text-right" x-text="ctx.pct+'%'"></div>
+            </div>
+          </template>
+        </div>
+        <div class="mt-4 pt-4 border-t border-bg-4 text-xs text-txt-3">
+          Trước khi gửi bất kỳ tin nhắn nào, đã tiêu ~45K/200K tokens (22%) chỉ cho infrastructure overhead.
+        </div>
+      </div>
+
+      <!-- Token tips accordion -->
+      <div class="space-y-2">
+        <h4 class="text-sm font-bold text-txt-1 mb-4">Chiến lược tối ưu token</h4>
+        <template x-for="tip in tokenTips" :key="tip.tip">
+          <div x-data="{open:false}" class="bg-bg-2 border border-bg-4 rounded-xl">
+            <button @click="open=!open" class="w-full flex items-center justify-between px-4 py-3 text-left min-h-[44px]">
+              <div class="flex items-center gap-2">
+                <span class="text-sm" x-text="tip.icon"></span>
+                <span class="text-xs font-medium text-txt-1" x-text="tip.tip"></span>
+              </div>
+              <svg :class="open && 'rotate-180'" class="w-4 h-4 text-txt-3 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div class="panel" :class="open && 'open'">
+              <div><div class="px-4 pb-3 text-xs text-txt-2 leading-relaxed border-t border-bg-3 pt-3" x-text="tip.detail"></div></div>
+            </div>
+          </div>
+        </template>
+      </div>
+    </div>
+
+    <!-- Slash commands -->
+    <div data-aos="fade-up">
+      <h3 class="text-sm font-bold text-txt-3 uppercase tracking-widest mb-4">Slash commands quan trọng</h3>
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+        <template x-for="c in slashCmds" :key="c.cmd">
+          <div class="bg-bg-2 border border-bg-4 rounded-lg px-3 py-2.5">
+            <div class="code-tag mb-1" x-text="c.cmd"></div>
+            <div class="text-xs text-txt-2 mt-1" x-text="c.desc"></div>
+          </div>
+        </template>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="sec-divider">
+
+<!-- ═══════════ 6. SKILLS ═══════════ -->
+<section id="skills" class="scroll-mt-16 bg-bg">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+    <div class="flex items-start gap-4 mb-10" data-aos="fade-up">
+      <div class="w-10 h-10 rounded-xl bg-amber/20 flex items-center justify-center text-xl shrink-0">⚡</div>
+      <div>
+        <div class="tag bg-amber/20 text-amber mb-2">Chương 22–24</div>
+        <h2 class="text-2xl md:text-3xl font-extrabold">Skills – Tự động hoá công việc</h2>
+        <p class="text-txt-2 text-sm mt-1">Biến mọi quy trình lặp lại thành skill markdown – Claude thực thi 98–99% accuracy</p>
+        <a :href="ytAt(topicTs('skills'))" target="_blank" rel="noopener" class="yt-link mt-2 inline-flex">
+          <svg fill="currentColor" viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 00.5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 002.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 002.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4L15.8 12l-6.2 3.6z"/></svg>
+          <span>Xem từ <span x-text="topicTs('skills')" class="font-mono"></span> trên YouTube</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Anatomy + Nick's skills -->
+    <div class="grid md:grid-cols-2 gap-8 mb-12" data-aos="fade-up">
+      <div>
+        <h3 class="text-sm font-bold text-txt-3 uppercase tracking-widest mb-4">Cấu trúc một Skill</h3>
+        <div class="bg-bg-2 border border-bg-4 rounded-xl p-5 font-mono text-xs space-y-2">
+          <div class="text-amber">---</div>
+          <div class="text-txt-2">name: <span class="text-teal">scrape-leads</span></div>
+          <div class="text-txt-2">description: <span class="text-green">"Scrape + verify business leads"</span></div>
+          <div class="text-txt-2">allowed_tools: [<span class="text-coral">Bash, WebFetch</span>]</div>
+          <div class="text-amber">---</div>
+          <div class="text-txt-3 mt-2"># Goal</div>
+          <div class="text-txt-2">Scrape leads using Apify, classify with LLM...</div>
+          <div class="text-txt-3 mt-2"># Process</div>
+          <div class="text-txt-2">1. Test scrape (25 leads)</div>
+          <div class="text-txt-2">2. Verify quality</div>
+          <div class="text-txt-2">3. Full parallel scrape</div>
+          <div class="text-txt-2">4. LLM classify + upload GSheet</div>
+          <div class="text-txt-3 mt-2">/scripts/</div>
+          <div class="text-txt-2">  scrape.py, classify.py...</div>
+        </div>
+        <p class="text-xs text-txt-3 mt-3">Chỉ phần <span class="code-tag">frontmatter</span> được load vào context ban đầu (~60 tokens). Full content chỉ load khi Claude cần dùng.</p>
+      </div>
+
+      <div>
+        <h3 class="text-sm font-bold text-txt-3 uppercase tracking-widest mb-4">Skills Nick dùng hàng ngày</h3>
+        <div class="space-y-2">
+          <template x-for="sk in nickSkills" :key="sk.name">
+            <div class="hover-card bg-bg-2 border border-bg-4 rounded-xl p-4 flex gap-3">
+              <span class="text-xl shrink-0" x-text="sk.icon"></span>
+              <div>
+                <div class="text-xs font-bold text-txt-1" x-text="sk.name"></div>
+                <div class="text-xs text-txt-2 mt-0.5" x-text="sk.desc"></div>
+                <div class="text-xs text-txt-3 mt-1" x-text="sk.time"></div>
+              </div>
+            </div>
+          </template>
+        </div>
+      </div>
+    </div>
+
+    <!-- Skill creation steps -->
+    <div data-aos="fade-up">
+      <h3 class="text-sm font-bold text-txt-3 uppercase tracking-widest mb-6">Quy trình tạo Skill mới</h3>
+      <div class="flex flex-col md:flex-row gap-4">
+        <template x-for="(s,i) in skillCreationSteps" :key="i">
+          <div class="flex-1 bg-bg-2 border border-bg-4 rounded-xl p-4 relative">
+            <div class="absolute -top-3 left-4 w-6 h-6 rounded-full bg-amber text-bg text-xs font-bold flex items-center justify-center" x-text="i+1"></div>
+            <div class="mt-1 font-semibold text-xs text-txt-1 mb-1" x-text="s.step"></div>
+            <div class="text-xs text-txt-2" x-text="s.detail"></div>
+          </div>
+        </template>
+      </div>
+      <div class="mt-6 bg-bg-2 border border-amber/30 rounded-xl p-5 text-xs text-txt-2">
+        <strong class="text-amber block mb-2">Kết quả thực tế – Lead Scraper skill:</strong>
+        Thủ công: <em>30–45 phút</em> (filters + verify + upload + cross-reference).<br>
+        Với skill: <strong class="text-green">87 giây</strong> – 1,000 leads, upload Google Sheet, enrich emails tự động.
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="sec-divider">
+
+<!-- ═══════════ 7. MCP TOOLS ═══════════ -->
+<section id="mcp" class="scroll-mt-16 bg-bg-1">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+    <div class="flex items-start gap-4 mb-10" data-aos="fade-up">
+      <div class="w-10 h-10 rounded-xl bg-teal/20 flex items-center justify-center text-xl shrink-0">🔌</div>
+      <div>
+        <div class="tag bg-teal/20 text-teal mb-2">Chương 25–28</div>
+        <h2 class="text-2xl md:text-3xl font-extrabold">MCP Tools</h2>
+        <p class="text-txt-2 text-sm mt-1">Skills do người khác viết – nhưng cẩn thận với chi phí token</p>
+        <a :href="ytAt(topicTs('mcp'))" target="_blank" rel="noopener" class="yt-link mt-2 inline-flex">
+          <svg fill="currentColor" viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 00.5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 002.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 002.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4L15.8 12l-6.2 3.6z"/></svg>
+          <span>Xem từ <span x-text="topicTs('mcp')" class="font-mono"></span> trên YouTube</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-6 mb-12" data-aos="fade-up">
+      <!-- MCP vs Skills comparison rows -->
+      <div>
+        <h3 class="text-sm font-bold text-txt-3 uppercase tracking-widest mb-4">MCP vs. Skills</h3>
+        <div class="space-y-2">
+          <template x-for="row in mcpVsSkills" :key="row.aspect">
+            <div class="grid grid-cols-3 gap-2 text-xs">
+              <div class="text-txt-3 self-center" x-text="row.aspect"></div>
+              <div class="bg-teal/10 border border-teal/20 rounded p-2 text-teal" x-text="row.mcp"></div>
+              <div class="bg-green/10 border border-green/20 rounded p-2 text-green" x-text="row.skill"></div>
+            </div>
+          </template>
+          <div class="grid grid-cols-3 gap-2 text-xs pt-2">
+            <div></div>
+            <div class="text-center text-teal font-bold">MCP</div>
+            <div class="text-center text-green font-bold">Skills</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Token cost bar viz -->
+      <div class="bg-bg-2 border border-bg-4 rounded-xl p-5">
+        <h4 class="text-sm font-bold text-txt-1 mb-4">Token cost: ClickUp MCP vs Skills</h4>
+        <div class="space-y-2 text-xs">
+          <div class="flex justify-between items-center">
+            <span class="text-txt-2">ClickUp MCP (tổng)</span>
+            <span class="font-mono text-coral">~20,000 tokens</span>
+          </div>
+          <div class="w-full bg-bg-3 rounded-full h-2"><div class="h-full rounded-full bg-coral" style="width:100%"></div></div>
+          <div class="flex justify-between items-center mt-3">
+            <span class="text-txt-2">scrape-leads skill</span>
+            <span class="font-mono text-green">63 tokens</span>
+          </div>
+          <div class="w-full bg-bg-3 rounded-full h-2"><div class="h-full rounded-full bg-green" style="width:0.3%"></div></div>
+          <div class="flex justify-between items-center mt-3">
+            <span class="text-txt-2">school-monitor skill</span>
+            <span class="font-mono text-green">59 tokens</span>
+          </div>
+          <div class="w-full bg-bg-3 rounded-full h-2"><div class="h-full rounded-full bg-green" style="width:0.3%"></div></div>
+        </div>
+        <div class="mt-4 pt-4 border-t border-bg-4 text-xs text-txt-3">
+          Một MCP tool như <span class="code-tag">ClickUp.searchTasks</span> tốn hơn tất cả skills của Nick cộng lại.
+        </div>
+      </div>
+    </div>
+
+    <!-- Chrome DevTools + Gmail -->
+    <div class="grid md:grid-cols-2 gap-4" data-aos="fade-up">
+      <div class="bg-bg-2 border border-teal/30 rounded-xl p-5">
+        <div class="flex items-center gap-2 mb-3">
+          <div class="w-8 h-8 rounded-lg bg-teal/20 flex items-center justify-center text-teal">🌐</div>
+          <div>
+            <div class="font-bold text-sm text-txt-1">Chrome DevTools MCP</div>
+            <div class="text-xs text-txt-3">MCP duy nhất Nick dùng every day</div>
+          </div>
+        </div>
+        <ul class="space-y-1.5 text-xs text-txt-2">
+          <li>• Điều khiển Chrome browser trực tiếp</li>
+          <li>• Screenshot, navigate, click, fill form</li>
+          <li>• Tốt hơn built-in browser tools ~100x</li>
+          <li>• Dùng được với website không có API</li>
+          <li>• Ví dụ: shop Amazon.ca tìm lightbox, scrape leads Upwork</li>
+        </ul>
+      </div>
+      <div class="bg-bg-2 border border-amber/30 rounded-xl p-5">
+        <div class="flex items-center gap-2 mb-3">
+          <div class="w-8 h-8 rounded-lg bg-amber/20 flex items-center justify-center text-amber">📧</div>
+          <div>
+            <div class="font-bold text-sm text-txt-1">Gmail MCP → Gmail Skill</div>
+            <div class="text-xs text-txt-3">Workflow MCP-to-Skill hoàn chỉnh</div>
+          </div>
+        </div>
+        <div class="text-xs text-txt-2 space-y-1.5">
+          <p><strong class="text-txt-1">Bước 1:</strong> Dùng Gmail MCP để <em>prototype</em> – test labeling có hoạt động không (vài phút)</p>
+          <p><strong class="text-txt-1">Bước 2:</strong> Nếu hoạt động → convert sang Skill dùng Gmail API trực tiếp</p>
+          <p><strong class="text-txt-1">Kết quả:</strong> Skill tiêu ~60 tokens thay vì 20,000 – chức năng như nhau</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-6 bg-bg-2 border border-bg-4 rounded-xl p-5 text-xs text-txt-2" data-aos="fade-up">
+      <strong class="text-txt-1 block mb-2">Chiến lược cá nhân của Nick với MCP:</strong>
+      Dùng MCP để <em>sketch nhanh</em> xem ý tưởng có khả thi không → nếu có, convert ngay sang Skill để tiết kiệm token. Ngoại lệ duy nhất: <span class="text-teal font-medium">Chrome DevTools MCP</span> vì không có skill nào thay thế được.
+    </div>
+  </div>
+</section>
+
+<hr class="sec-divider">
+
+<!-- ═══════════ 8. SUB-AGENTS ═══════════ -->
+<section id="subagents" class="scroll-mt-16 bg-bg">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+    <div class="flex items-start gap-4 mb-10" data-aos="fade-up">
+      <div class="w-10 h-10 rounded-xl bg-purple/20 flex items-center justify-center text-xl shrink-0">🤖</div>
+      <div>
+        <div class="tag bg-purple/20 text-purple mb-2">Chương 29–32</div>
+        <h2 class="text-2xl md:text-3xl font-extrabold">Sub-Agents</h2>
+        <p class="text-txt-2 text-sm mt-1">Thuê AI làm việc cho AI – parallelization thực sự bắt đầu ở đây</p>
+        <a :href="ytAt(topicTs('subagents'))" target="_blank" rel="noopener" class="yt-link mt-2 inline-flex">
+          <svg fill="currentColor" viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 00.5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 002.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 002.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4L15.8 12l-6.2 3.6z"/></svg>
+          <span>Xem từ <span x-text="topicTs('subagents')" class="font-mono"></span> trên YouTube</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Hub-spoke diagram -->
+    <div class="mb-12" data-aos="fade-up">
+      <h3 class="text-sm font-bold text-txt-3 uppercase tracking-widest mb-6">Kiến trúc Parent → Child</h3>
+      <div class="flex flex-col items-center">
+        <div class="bg-coral/20 border border-coral/50 rounded-xl px-6 py-3 text-sm font-bold text-coral mb-4">
+          Parent Agent (Opus – chậm & thông minh)
+        </div>
+        <div class="flex gap-8 md:gap-16 mb-2">
+          <div class="w-0.5 h-8 bg-bg-4 mx-auto"></div>
+          <div class="hidden md:block w-0.5 h-8 bg-bg-4 mx-auto"></div>
+          <div class="hidden md:block w-0.5 h-8 bg-bg-4 mx-auto"></div>
+        </div>
+        <div class="grid md:grid-cols-3 gap-4 w-full max-w-3xl">
+          <template x-for="agent in subAgentTypes" :key="agent.name">
+            <div class="border rounded-xl p-4 text-center" :style="`border-color:${agent.color}40;background:${agent.color}08`">
+              <div class="text-xl mb-2" x-text="agent.icon"></div>
+              <div class="font-bold text-xs mb-1" :style="`color:${agent.color}`" x-text="agent.name"></div>
+              <div class="text-xs text-txt-2 leading-relaxed" x-text="agent.purpose"></div>
+              <div class="mt-2 text-xs text-txt-3" x-text="agent.model"></div>
+            </div>
+          </template>
+        </div>
+        <div class="mt-4 flex flex-col items-center">
+          <div class="text-xs text-txt-3 mb-1">Trả về chỉ <strong class="text-green">summary ~2K tokens</strong></div>
+          <div class="flex gap-1 text-txt-4">↑ ↑ ↑</div>
+          <div class="text-xs text-txt-3 mt-1">Tiết kiệm 50x token so với parent tự làm</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- When + Token economics -->
+    <div class="grid md:grid-cols-2 gap-6" data-aos="fade-up">
+      <div class="bg-bg-2 border border-bg-4 rounded-xl p-5">
+        <h4 class="font-bold text-sm text-txt-1 mb-3">Khi nào dùng Sub-Agents?</h4>
+        <ul class="space-y-2 text-xs text-txt-2">
+          <li class="flex gap-2"><span class="text-green shrink-0">✓</span>Research tốn nhiều tokens (100K+) – sub-agent absorb, parent nhận summary</li>
+          <li class="flex gap-2"><span class="text-green shrink-0">✓</span>Code review – fresh context không bị bias bởi code vừa viết</li>
+          <li class="flex gap-2"><span class="text-green shrink-0">✓</span>QA / automated testing – không "pollute" context của parent</li>
+          <li class="flex gap-2"><span class="text-green shrink-0">✓</span>Parallel tasks độc lập nhau</li>
+          <li class="flex gap-2"><span class="text-coral shrink-0">✗</span>Query đơn giản – chi phí spin-up agent &gt; tiết kiệm được</li>
+        </ul>
+      </div>
+      <div class="bg-bg-2 border border-bg-4 rounded-xl p-5">
+        <h4 class="font-bold text-sm text-txt-1 mb-3">Token economics thực tế</h4>
+        <div class="space-y-2 text-xs">
+          <div class="flex justify-between items-center">
+            <span class="text-txt-2">Research sub-agent (Sonnet)</span>
+            <span class="font-mono text-amber">~100K tokens</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-txt-2">Summary trả về parent</span>
+            <span class="font-mono text-green">~2K tokens</span>
+          </div>
+          <div class="mt-3 pt-3 border-t border-bg-4 flex justify-between items-center">
+            <span class="font-semibold text-txt-1">Tiết kiệm</span>
+            <span class="font-mono font-bold text-green">50x</span>
+          </div>
+          <p class="text-txt-3 mt-2">Dùng Sonnet/Haiku cho sub-agents (cheaper, larger context). Chỉ Opus cho parent reasoning.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="sec-divider">
+
+<!-- ═══════════ 9. AGENT TEAMS ═══════════ -->
+<section id="teams" class="scroll-mt-16 bg-bg-1">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+    <div class="flex items-start gap-4 mb-10" data-aos="fade-up">
+      <div class="w-10 h-10 rounded-xl bg-coral/20 flex items-center justify-center text-xl shrink-0">👥</div>
+      <div>
+        <div class="tag bg-coral/20 text-coral mb-2">Chương 33–34</div>
+        <h2 class="text-2xl md:text-3xl font-extrabold">Agent Teams</h2>
+        <p class="text-txt-2 text-sm mt-1">Multi-agent orchestration – chi phí token 7x, cần dùng đúng lúc</p>
+        <a :href="ytAt(topicTs('teams'))" target="_blank" rel="noopener" class="yt-link mt-2 inline-flex">
+          <svg fill="currentColor" viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 00.5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 002.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 002.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4L15.8 12l-6.2 3.6z"/></svg>
+          <span>Xem từ <span x-text="topicTs('teams')" class="font-mono"></span> trên YouTube</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Sub-Agents vs Teams + use cases -->
+    <div class="grid md:grid-cols-2 gap-6 mb-12" data-aos="fade-up">
+      <div class="bg-bg-2 border border-bg-4 rounded-xl p-5">
+        <h4 class="font-bold text-sm text-txt-1 mb-4">Sub-Agents vs. Agent Teams</h4>
+        <div class="space-y-3 text-xs">
+          <div>
+            <div class="font-semibold text-purple mb-1">Sub-Agents</div>
+            <ul class="text-txt-2 space-y-1">
+              <li>• Kết quả luôn về parent agent</li>
+              <li>• Không giao tiếp ngang hàng</li>
+              <li>• Chi phí thấp hơn</li>
+              <li>• Best for: 1 result matters</li>
+            </ul>
+          </div>
+          <hr class="border-bg-4">
+          <div>
+            <div class="font-semibold text-coral mb-1">Agent Teams</div>
+            <ul class="text-txt-2 space-y-1">
+              <li>• Mỗi agent = Claude instance riêng biệt</li>
+              <li>• Giao tiếp ngang hàng (shared task board)</li>
+              <li>• Chi phí ~7x sub-agents</li>
+              <li>• Best for: research + debate + parallel exploration</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-bg-2 border border-bg-4 rounded-xl p-5">
+        <h4 class="font-bold text-sm text-txt-1 mb-4">Use cases Nick đã làm</h4>
+        <div class="space-y-3">
+          <template x-for="uc in teamUseCases" :key="uc.name">
+            <div class="border border-bg-4 rounded-lg p-3">
+              <div class="flex items-center gap-2 mb-1">
+                <span x-text="uc.icon"></span>
+                <span class="font-semibold text-xs text-txt-1" x-text="uc.name"></span>
+              </div>
+              <div class="text-xs text-txt-2 leading-relaxed" x-text="uc.desc"></div>
+              <div class="text-xs text-txt-3 mt-1" x-text="uc.cost"></div>
+            </div>
+          </template>
+        </div>
+      </div>
+    </div>
+
+    <!-- Adversarial Debate pattern -->
+    <div class="mb-12 bg-bg-2 border border-purple/30 rounded-xl p-5" data-aos="fade-up">
+      <h4 class="font-bold text-sm text-txt-1 mb-3">Pattern: Adversarial Debate</h4>
+      <div class="flex flex-col md:flex-row items-start gap-4 text-xs text-txt-2">
+        <div class="flex-1 bg-bg-3 rounded-lg p-3 border border-bg-4">
+          <div class="font-semibold text-coral mb-1">Devil #1</div>
+          Argue findings <em>không</em> phải vấn đề thật → lọc false positives
+        </div>
+        <div class="flex-none self-center text-txt-4 text-lg hidden md:block">⇄</div>
+        <div class="flex-1 bg-bg-3 rounded-lg p-3 border border-bg-4">
+          <div class="font-semibold text-green mb-1">Devil #2</div>
+          Argue findings <em>là</em> vấn đề thật và cần fix → đảm bảo không bỏ sót
+        </div>
+        <div class="flex-none self-center text-txt-4 text-lg hidden md:block">→</div>
+        <div class="flex-1 bg-bg-3 rounded-lg p-3 border border-bg-4">
+          <div class="font-semibold text-amber mb-1">Team Lead</div>
+          Tổng hợp debate → quyết định final, spin up fixer agents
+        </div>
+      </div>
+      <p class="text-xs text-txt-3 mt-3">Lấy cảm hứng từ GANs (Generative Adversarial Networks) – hai agents đối nghịch nhau cho chất lượng output cao hơn.</p>
+    </div>
+
+    <!-- Warnings -->
+    <div class="grid md:grid-cols-3 gap-3 mb-6" data-aos="fade-up">
+      <template x-for="warn in teamWarnings" :key="warn.title">
+        <div class="bg-coral/5 border border-coral/20 rounded-xl p-4">
+          <div class="font-bold text-xs text-coral mb-1" x-text="warn.title"></div>
+          <div class="text-xs text-txt-2" x-text="warn.detail"></div>
+        </div>
+      </template>
+    </div>
+
+    <!-- Enable code -->
+    <div class="bg-bg-2 border border-bg-4 rounded-xl p-5" data-aos="fade-up">
+      <h4 class="font-bold text-sm text-txt-1 mb-3">Cách enable Agent Teams (experimental)</h4>
+      <div class="font-mono text-xs bg-bg-3 rounded-lg p-4 text-teal">
+        <div class="text-txt-3 mb-1">// .claude/settings.json</div>
+        <div>{"env": {"CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"}}</div>
+      </div>
+      <p class="text-xs text-txt-3 mt-2">Chưa bật mặc định vì dễ tiêu $10K/ngày nếu không kiểm soát. Đặt spending limits trước khi enable.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="sec-divider">
+
+<!-- ═══════════ 10. WORKTREES + DEPLOY ═══════════ -->
+<section id="deploy" class="scroll-mt-16 bg-bg">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+    <div class="flex items-start gap-4 mb-10" data-aos="fade-up">
+      <div class="w-10 h-10 rounded-xl bg-green/20 flex items-center justify-center text-xl shrink-0">🌿</div>
+      <div>
+        <div class="tag bg-green/20 text-green mb-2">Chương 35–36</div>
+        <h2 class="text-2xl md:text-3xl font-extrabold">Git Worktrees & Deploy</h2>
+        <p class="text-txt-2 text-sm mt-1">Parallel development không conflict + đưa code lên production với Modal</p>
+        <a :href="ytAt(topicTs('deploy'))" target="_blank" rel="noopener" class="yt-link mt-2 inline-flex">
+          <svg fill="currentColor" viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 00.5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 002.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 002.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4L15.8 12l-6.2 3.6z"/></svg>
+          <span>Xem từ <span x-text="topicTs('deploy')" class="font-mono"></span> trên YouTube</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Worktree horizontal flow -->
+    <div class="mb-12" data-aos="fade-up">
+      <h3 class="text-sm font-bold text-txt-3 uppercase tracking-widest mb-6">Git Worktree workflow</h3>
+      <div class="relative overflow-x-auto">
+        <div class="flex items-start gap-4 min-w-max pb-4">
+          <div class="flex flex-col items-center">
+            <div class="bg-coral/20 border border-coral/50 rounded-lg px-4 py-2 text-xs font-bold text-coral whitespace-nowrap">main branch</div>
+            <div class="w-0.5 h-6 bg-bg-4"></div>
+            <div class="bg-bg-2 border border-bg-4 rounded-lg px-3 py-1.5 text-xs text-txt-2">leftclick-agency/</div>
+          </div>
+          <div class="self-start mt-3 text-txt-4 text-xl">→</div>
+          <div class="flex flex-col gap-4">
+            <template x-for="wt in worktrees" :key="wt.name">
+              <div class="flex items-center gap-3">
+                <div class="bg-bg-2 border border-bg-4 rounded-lg px-3 py-1.5 text-xs" :style="`color:${wt.color}`" x-text="wt.name"></div>
+                <div class="text-xs text-txt-3">→ Claude agent riêng biệt</div>
+                <div class="text-xs text-txt-2 code-tag" x-text="wt.file"></div>
+              </div>
+            </template>
+          </div>
+          <div class="self-start mt-3 text-txt-4 text-xl">→</div>
+          <div class="flex flex-col items-center self-start">
+            <div class="bg-green/20 border border-green/50 rounded-lg px-4 py-2 text-xs font-bold text-green">merge to main</div>
+            <div class="text-xs text-txt-3 mt-1">sau khi review</div>
+          </div>
+        </div>
+      </div>
+      <div class="mt-4 bg-bg-2 border border-bg-4 rounded-xl p-4 text-xs text-txt-2">
+        <strong class="text-txt-1">Lợi thế:</strong> Các agents làm việc trong folders hoàn toàn độc lập – không thể step on each other's toes. Không xung đột file, không overwrite nhau. Merge step ở cuối do Claude hỗ trợ giải quyết conflicts.
+      </div>
+    </div>
+
+    <!-- Deploy with Modal -->
+    <div data-aos="fade-up">
+      <h3 class="text-sm font-bold text-txt-3 uppercase tracking-widest mb-6">Deploy API với Modal</h3>
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="bg-bg-2 border border-bg-4 rounded-xl p-5">
+          <h4 class="font-bold text-sm text-txt-1 mb-3">Modal là gì?</h4>
+          <ul class="space-y-1.5 text-xs text-txt-2">
+            <li>• Serverless platform – run Python scripts trên cloud</li>
+            <li>• Tạo public URL endpoint trong vài giây</li>
+            <li>• Tích hợp tốt với skills và automation</li>
+            <li>• Free tier đủ dùng cho side projects</li>
+            <li>• Không cần manage server – Claude deploy tự động</li>
+          </ul>
+        </div>
+        <div class="bg-bg-2 border border-bg-4 rounded-xl p-5">
+          <h4 class="font-bold text-sm text-txt-1 mb-3">Demo: Birthday API endpoint</h4>
+          <div class="font-mono text-xs bg-bg-3 rounded-lg p-3 mb-2">
+            <div class="text-txt-3">GET /birthday-check</div>
+            <div class="text-green mt-1">→ "Happy Birthday Nick!" 🎂</div>
+            <div class="text-txt-3 mt-1">hoặc</div>
+            <div class="text-coral mt-1">→ "No birth today MF"</div>
+          </div>
+          <p class="text-xs text-txt-2">Từ prompt đến live URL trong vài phút – không cần viết config, không cần setup manual.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="sec-divider">
+
+<!-- ═══════════ TAKEAWAYS ═══════════ -->
+<section id="takeaways" class="scroll-mt-16" style="background:linear-gradient(160deg,#1A1310,#231810)">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <div class="text-center mb-10" data-aos="fade-up">
+      <h2 class="text-2xl md:text-3xl font-extrabold mb-2">5 Bài học cốt lõi</h2>
+      <p class="text-txt-2 text-sm">Nếu chỉ nhớ 5 điều sau khi xem khoá học này</p>
+    </div>
+    <div class="grid md:grid-cols-5 gap-4" data-aos="fade-up">
+      <template x-for="(tk,i) in takeaways" :key="i">
+        <div class="bg-bg-2 border border-bg-4 rounded-xl p-5 text-center hover-card" :data-aos-delay="i*70">
+          <div class="text-2xl mb-3" x-text="tk.icon"></div>
+          <div class="font-bold text-xs text-txt-1 mb-2" x-text="tk.title"></div>
+          <div class="text-xs text-txt-3 leading-relaxed" x-text="tk.body"></div>
+        </div>
+      </template>
+    </div>
+
+    <div class="mt-12 text-center" data-aos="fade-up">
+      <a href="https://www.youtube.com/watch?v=QoQBzR1NIqI" target="_blank" rel="noopener"
+         class="inline-flex items-center gap-2 bg-coral hover:bg-coral-dark text-white font-bold px-6 py-3 rounded-xl transition-colors">
+        Xem full khoá học →
+      </a>
+      <p class="text-xs text-txt-4 mt-3">CLAUDE CODE FULL COURSE 4 HOURS: Build &amp; Sell (2026) · Nick Saraev</p>
+    </div>
+  </div>
+</section>
+
+<button id="back-top" x-show="scrollPct>10" x-cloak @click="window.scrollTo({top:0,behavior:'smooth'})"
+        class="fixed bottom-6 right-6 bg-coral hover:bg-coral-dark text-white w-11 h-11 rounded-full shadow-lg flex items-center justify-center z-40">
+  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/></svg>
+</button>
+
+<!-- ═══════════ ALPINE DATA + INIT ═══════════ -->
+<script>
+function app(){ return {
+  scrollPct: 0,
+  activeSection: 'hero',
+
+  // Video YouTube gốc để tạo deep-link tới từng timestamp
+  videoUrl: 'https://www.youtube.com/watch?v=QoQBzR1NIqI',
+
+  // Helper: "HH:MM:SS" hoặc "MM:SS" → URL YouTube với &t=XXs
+  ytAt(ts){
+    if(!ts) return this.videoUrl;
+    const parts = ts.split(':').map(Number);
+    let sec = 0;
+    if(parts.length === 3) sec = parts[0]*3600 + parts[1]*60 + parts[2];
+    else if(parts.length === 2) sec = parts[0]*60 + parts[1];
+    else sec = parts[0] || 0;
+    const sep = this.videoUrl.includes('?') ? '&' : '?';
+    return `${this.videoUrl}${sep}t=${sec}s`;
+  },
+
+  navSections: [
+    {id:'hero',      label:'Intro'},
+    {id:'overview',  label:'Tổng quan'},
+    {id:'setup',     label:'Cài đặt'},
+    {id:'claudemd',  label:'CLAUDE.md'},
+    {id:'build',     label:'Build'},
+    {id:'dotclaude', label:'.claude dir'},
+    {id:'context',   label:'Context'},
+    {id:'skills',    label:'Skills'},
+    {id:'mcp',       label:'MCP'},
+    {id:'subagents', label:'Sub-Agents'},
+    {id:'teams',     label:'Agent Teams'},
+    {id:'deploy',    label:'Deploy'},
+  ],
+
+  // startTs = thời điểm bắt đầu chương đó trên video gốc (để deep-link)
+  // Có thể để null nếu không rõ chính xác – khi đó link sẽ mở đầu video
+  topics: [
+    {id:'setup',     icon:'🚀', label:'Cài đặt & IDE',       chapters:'Ch. 1–7',   startTs:'00:01:07'},
+    {id:'claudemd',  icon:'🧠', label:'CLAUDE.md',            chapters:'Ch. 9–11',  startTs:'00:48:00'},
+    {id:'build',     icon:'⚒️', label:'Build thực tế',       chapters:'Ch. 8, 14–18', startTs:'01:25:00'},
+    {id:'dotclaude', icon:'📁', label:'.claude dir',          chapters:'Ch. 12–13', startTs:'01:10:00'},
+    {id:'context',   icon:'📊', label:'Context & Token',      chapters:'Ch. 19–21', startTs:'01:55:00'},
+    {id:'skills',    icon:'⚡', label:'Skills',               chapters:'Ch. 22–24', startTs:'02:20:00'},
+    {id:'mcp',       icon:'🔌', label:'MCP Tools',            chapters:'Ch. 25–28', startTs:'02:45:00'},
+    {id:'subagents', icon:'🤖', label:'Sub-Agents',           chapters:'Ch. 29–32', startTs:'03:15:00'},
+    {id:'teams',     icon:'👥', label:'Agent Teams',          chapters:'Ch. 33–34', startTs:'03:40:00'},
+    {id:'deploy',    icon:'🌿', label:'Worktrees + Deploy',   chapters:'Ch. 35–36', startTs:'03:55:00'},
+  ],
+
+  // Helper: tìm startTs của section theo id
+  topicTs(id){
+    const t = this.topics.find(x => x.id === id);
+    return t ? t.startTs : null;
+  },
+
+  /* --- SETUP --- */
+  setupSteps: [
+    {title:'Mua Pro Plan',     desc:'$17/tháng (~$28 CAD). Các tính năng còn lại hoàn toàn miễn phí.', color:'#E07254'},
+    {title:'Cài Claude Code',  desc:'npm i -g claude hoặc curl command. Hoặc GUI app từ claude.ai.',  color:'#F5A623'},
+    {title:'Login & auth',     desc:'/login trong terminal → chọn Pro/Max/Team subscription.',         color:'#4EC9C0'},
+    {title:'Chọn IDE',         desc:'Terminal (full features) / VS Code / Antigravity.',               color:'#A374E8'},
+    {title:'Chạy /init',       desc:'Trong project folder → tự sinh CLAUDE.md mô tả codebase.',        color:'#5DC97A'},
+  ],
+
+  ides: [
+    {name:'Terminal', badge:'Nên dùng', color:'#E07254',
+     desc:'Mở trực tiếp trong terminal – unlock toàn bộ tính năng: status line, fast mode, agent teams, song song nhiều sessions.',
+     pros:['Full feature access','Status line tuỳ chỉnh','Parallel sessions','Fast mode toggle'],
+     con:'Giao diện thuần text – ban đầu hơi ngại'},
+    {name:'VS Code', badge:'Phổ biến', color:'#4EC9C0',
+     desc:'Extension chính thức từ Anthropic. Chat panel bên phải, xem diff trực tiếp, tích hợp git.',
+     pros:['Familiar IDE environment','Xem diff trực quan','Tích hợp extensions','Auto highlight files thay đổi'],
+     con:'Thiếu vài terminal-exclusive features'},
+    {name:'Antigravity', badge:'All-in-one', color:'#A374E8',
+     desc:'IDE built cho Claude Code – Claude panel chiếm 50% màn hình, screenshot feedback tích hợp.',
+     pros:['Thiết kế cho Claude workflows','Screenshot comparison','Thân thiện người mới','Layout tối ưu AI coding'],
+     con:'Ít dùng rộng rãi hơn VS Code'},
+  ],
+
+  setupChapters: [
+    {ts:'00:01:07', title:'Learning the Basics of Claude Code',
+     content:'Claude Code giúp Nick quản lý business <strong style="color:#E07254">$4M+/năm lợi nhuận</strong>. Không cần background kỹ thuật. Course đi từ chậm đến nhanh, build concept lên nhau. Mục tiêu không phải "software" – mà là <em>leverage</em> trong công việc trí tuệ hàng ngày.'},
+    {ts:'00:03:44', title:'Setting Up Claude Code',
+     content:'<strong>Pro Plan $17/tháng</strong> đủ cho hầu hết. Max plan nếu dùng nhiều. Cài bằng curl hoặc GUI app. <span style="color:#4EC9C0">Sau cài: gõ <code>claude</code> trong terminal</span>. Authentication: <code>/login</code> → chọn subscription.'},
+    {ts:'00:08:05', title:'Terminal vs. Graphical User Interface',
+     content:'Terminal unlock: <em>status line, parallel sessions, fast mode, custom hooks</em>. GUI (VS Code / Antigravity) ổn cho người mới. <strong>Nick recommend</strong>: làm quen terminal sớm. Status line hiển thị token usage, model, git branch real-time và customise hoàn toàn được.'},
+    {ts:'00:12:23', title:'Understanding IDEs',
+     content:'IDE = nơi Claude Code "sống" và làm việc. Ba lựa chọn: Terminal (full power), VS Code (familiar), Antigravity (purpose-built). Chọn theo workflow hiện tại, migrate sang terminal sau.'},
+    {ts:'00:13:53', title:'Exploring Visual Studio Code',
+     content:'Extension Claude Code chính thức. Diff viewer – thấy chính xác line thay đổi. Chat panel side-by-side. Auto-highlight files modified. <em>Dangerously skip permissions</em>: Extensions → Claude Code → gear icon → enable checkbox.'},
+    {ts:'00:19:11', title:'Getting Started with Antigravity',
+     content:'IDE designed cho AI-assisted coding. Claude panel 50% màn hình – workflow tự nhiên. Screenshot comparison built-in. Tốt cho người mới hoặc workflow nặng visual.'},
+  ],
+
+  /* --- CLAUDE.MD --- */
+  claudeDos: [
+    'Chạy /init khi mở project mới lần đầu',
+    'Đặt guardrails quan trọng nhất lên ĐẦU file',
+    'Dùng bullet points + headings ngắn gọn',
+    'Giữ 200–500 dòng là tối ưu',
+    'Viết high information density – không dump transcript',
+    'Dùng rules/ folder để tách thành nhiều file nhỏ',
+    'Review và prune định kỳ như "technical debt"',
+    'Thêm rules khi Claude lặp đi lặp lại cùng lỗi',
+  ],
+  claudeDonts: [
+    'Không dump cả API docs vào CLAUDE.md (10K+ tokens)',
+    'Không viết rules mơ hồ: "be smart", "make no mistakes"',
+    'Không để file vượt 500 dòng',
+    'Không dùng @include quá nhiều file external',
+    'Không cập nhật liên tục rồi để lại "dead rules"',
+    'Không lặp lại thông tin đã có trong rules/ folder',
+    'Không paste cả style guide dài hàng nghìn words',
+  ],
+
+  /* --- BUILD --- */
+  verifySteps: [
+    {step:'Cho Claude làm',   desc:'Bypass hoặc Auto-edit mode',          color:'#4EC9C0'},
+    {step:'Test thực tế',     desc:'Chạy app, click UI, check log',       color:'#A374E8'},
+    {step:'Screenshot/diff',  desc:'Gửi ảnh hoặc output thực tế',         color:'#F5A623'},
+    {step:'Feedback cụ thể',  desc:'Chỉ đúng vấn đề, không nói chung',    color:'#5DC97A'},
+    {step:'Lặp lại',          desc:'Cho đến khi pass verification',       color:'#E07254'},
+  ],
+
+  /* --- .CLAUDE DIR --- */
+  dotClaudeFeatures: [
+    {icon:'📋', name:'rules/',       desc:'Tách CLAUDE.md thành nhiều rules theo chủ đề. Workflow, code-style, security riêng.'},
+    {icon:'⚡', name:'skills/',      desc:'Checklist tự động hoá. Load on-demand – chỉ tốn token khi dùng (~60 tokens).'},
+    {icon:'🤖', name:'agents/',      desc:'Sub-agent definitions với tool access riêng, model, max turns.'},
+    {icon:'💾', name:'memory.md',    desc:'Claude tự ghi chú – inject mỗi session. Persistent giữa sessions.'},
+    {icon:'⚙️', name:'settings.json',desc:'Team permissions, hooks (auto-run scripts before/after tool calls).'},
+    {icon:'🔌', name:'.mcp.json',    desc:'MCP server config – thêm external tools như Chrome DevTools, ClickUp, Gmail.'},
+  ],
+
+  permModes: [
+    {name:'Ask Before Edit', icon:'🙋', color:'#4EC9C0',
+     desc:'Trước mỗi file change đều hỏi. Xem exact diff trước khi approve.',
+     best:'Best for: high-stakes codebases, production systems'},
+    {name:'Auto Edit', icon:'✍️', color:'#A374E8',
+     desc:'Tự edit files đã có, nhưng vẫn hỏi khi tạo file mới.',
+     best:'Best for: refactoring, iterating existing code'},
+    {name:'Plan Mode', icon:'📐', color:'#F5A623',
+     desc:'Read-only – chỉ research, đọc file, lập plan. Không sửa gì.',
+     best:'Best for: planning complex builds, architecture review'},
+    {name:'Bypass Permissions', icon:'⚡', color:'#E07254',
+     desc:'Làm gì cũng được – no prompts. Fast nhất nhưng rủi ro nhất.',
+     best:'Best for: sandbox environments, Nick dùng mọi lúc'},
+  ],
+
+  /* --- CONTEXT --- */
+  contextBreakdown: [
+    {name:'System tools',          pct: 8.4, color:'#E07254'},
+    {name:'MCP tools',             pct: 10,  color:'#F5A623'},
+    {name:'CLAUDE.md',             pct: 3,   color:'#4EC9C0'},
+    {name:'Memory',                pct: 0.1, color:'#A374E8'},
+    {name:'Skills (frontmatter)',  pct: 0.1, color:'#5DC97A'},
+    {name:'Messages',              pct: 2.6, color:'#C9BFB6'},
+    {name:'Free space',            pct: 67.7,color:'#3A332E'},
+  ],
+
+  tokenTips: [
+    {icon:'🗜️', tip:'/compact – nén history thủ công',           detail:'Khi context > 60–70%, chạy /compact [prompt]. Claude tóm tắt thành high-density summary, giữ info quan trọng. Auto-compact khi còn <33K tokens.'},
+    {icon:'🎙️', tip:'Voice → cheap model → Claude',               detail:'Voice transcript nhiều "ums, ahs" → tốn token. Pump transcript vào Sonnet/Haiku để summarize trước khi gửi vào parent Opus.'},
+    {icon:'🎯', tip:'Prompt cụ thể thay vì chung chung',          detail:'"Fix bug auth.js dòng 47" tiêu ít token hơn "improve the codebase" nhiều lần. Prompt cụ thể → Claude ít research → ít API calls.'},
+    {icon:'🤏', tip:'Skills load on-demand',                      detail:'Skill chỉ inject ~60 tokens frontmatter. Full content chỉ load khi Claude cần. So với MCP ~20K always → tiết kiệm khổng lồ.'},
+    {icon:'💡', tip:'Extended thinking – offload reasoning',      detail:'Claude "nghĩ" trong scratch pad riêng, không tốn conversation tokens. Set budget 8K–32K cho thinking.'},
+    {icon:'🔬', tip:'Sonnet/Haiku cho sub-agents',                detail:'Sub-agent chỉ cần trả ~2K summary. Dùng Sonnet (cheaper, bigger context) thay Opus → tiết kiệm 10x cost mà chất lượng không giảm nhiều.'},
+    {icon:'✂️', tip:'Prune MCP servers thường xuyên',             detail:'MCP xấu có thể chiếm 20% context ngay từ đầu. Anthropic có auto tool search nếu MCP > 10%. Tốt nhất: chỉ giữ MCP thực sự dùng hàng ngày.'},
+    {icon:'🧹', tip:'/clear khi chuyển task',                     detail:'Context của task cũ không còn giá trị và chỉ làm giảm chất lượng task mới. /clear để start fresh.'},
+  ],
+
+  slashCmds: [
+    {cmd:'/init',       desc:'Scan codebase → tạo CLAUDE.md'},
+    {cmd:'/compact',    desc:'Nén conversation history'},
+    {cmd:'/clear',      desc:'Xoá toàn bộ context'},
+    {cmd:'/context',    desc:'Xem token usage breakdown'},
+    {cmd:'/model',      desc:'Đổi model + thinking settings'},
+    {cmd:'/status-line',desc:'Config status bar terminal'},
+    {cmd:'/permissions',desc:'Xem/sửa tool permissions'},
+    {cmd:'/login',      desc:'Auth với Claude account'},
+  ],
+
+  /* --- SKILLS --- */
+  nickSkills: [
+    {icon:'🦷', name:'Scrape Leads',      desc:'Tìm leads theo location/industry → verify → upload Sheet → enrich email.',  time:'Thủ công: 30–45 phút → Với skill: 87 giây'},
+    {icon:'🌐', name:'Website Generator', desc:'Input: Sheet prospect data. Output: website matching brand template.',      time:'30 giây/website × 10 parallel'},
+    {icon:'📝', name:'Create Proposal',   desc:'Generate sales proposal tự động theo template.',                             time:'Thay thế 1–2 giờ manually'},
+    {icon:'📧', name:'Auto Welcome Email',desc:'Onboard clients tự động – email + deliverables setup.',                      time:'Không cần VAs nữa'},
+    {icon:'🔬', name:'Literature Research',desc:'Query PubMed + databases, parallel research, deep review scripts.',          time:'10x nhanh hơn manual'},
+    {icon:'💼', name:'Upwork Scrape+Apply',desc:'Tìm jobs phù hợp + auto-draft application theo template.',                   time:'Background task 24/7'},
+  ],
+
+  skillCreationSteps: [
+    {step:'Voice dump ý tưởng',       detail:'Nói tự nhiên những gì muốn skill làm. Không cần format.'},
+    {step:'Claude format thành skill',detail:'Paste voice text, Claude tự cấu trúc theo skill template + hỏi clarifying questions.'},
+    {step:'Test với fresh instance',  detail:'Copy skill, mở Claude mới (zero context), chạy thử.'},
+    {step:'Feedback + iterate',       detail:'Lỗi → sửa skill → test lại. Mục tiêu: 98–99% fidelity.'},
+    {step:'Thêm scripts nếu cần',     detail:'Tạo Python scripts trong skills/name/scripts/ cho bước cần procedural rigor.'},
+  ],
+
+  /* --- MCP --- */
+  mcpVsSkills: [
+    {aspect:'Setup time',    mcp:'Vài phút (paste JSON)',    skill:'5–30 phút (iterate + test)'},
+    {aspect:'Token cost',    mcp:'~20K tokens always',        skill:'~60 tokens (frontmatter)'},
+    {aspect:'Customization', mcp:'Limited (third-party)',     skill:'Hoàn toàn control'},
+    {aspect:'Reliability',   mcp:'Phụ thuộc provider',        skill:'Self-controlled'},
+    {aspect:'Best use',      mcp:'Prototype nhanh',           skill:'Production workflows'},
+  ],
+
+  /* --- SUB-AGENTS --- */
+  subAgentTypes: [
+    {name:'Research Agent', icon:'🔍', color:'#4EC9C0',
+     purpose:'Absorb 100K tokens research. Trả về 2K summary. Giữ parent context sạch.',
+     model:'Model: Sonnet (large context, cheap)'},
+    {name:'Reviewer Agent', icon:'👁️', color:'#A374E8',
+     purpose:'Zero context = unbiased. Đọc code không có history → review khách quan.',
+     model:'Model: Opus (cần intelligence cao)'},
+    {name:'QA/Testing Agent', icon:'🧪', color:'#5DC97A',
+     purpose:'Run automated tests, verify correctness. Screenshot loop cho backend.',
+     model:'Model: Sonnet (repetitive tasks)'},
+  ],
+
+  /* --- TEAMS --- */
+  teamUseCases: [
+    {icon:'🎨', name:'3 website variants',     desc:'3 agents build design độc lập → compare → iterate trên winner.',                              cost:'~150K tokens – vài chục $'},
+    {icon:'🔒', name:'Security audit OpenClawed',desc:'10 scan agents → 4 document agents → 2 adversarial debate → 15 fixer agents.',             cost:'~$80 cho ~15 phút = tiết kiệm vài tuần dev'},
+    {icon:'📚', name:'Research + synthesis',    desc:'3 research agents song song (design, copy, examples) → synthesis → iterate.',                 cost:'3x nhanh hơn sequential'},
+  ],
+
+  teamWarnings: [
+    {title:'Chi phí token ~7x',       detail:'Mỗi teammate = Claude instance riêng. 10 agents = 10 context windows chạy đồng thời.'},
+    {title:'Khó cancel ngay',          detail:'Shutdown request không immediate – agents đang mid-query sẽ finish trước.'},
+    {title:'Chỉ Sonnet cho teammates', detail:'Không cần Opus cho worker agents. Total cost tỷ lệ team size – keep teams small.'},
+  ],
+
+  /* --- DEPLOY --- */
+  worktrees: [
+    {name:'leftclick-about',    color:'#4EC9C0', file:'about.html'},
+    {name:'leftclick-contact',  color:'#A374E8', file:'contact.html'},
+    {name:'leftclick-services', color:'#5DC97A', file:'services.html'},
+  ],
+
+  /* --- TAKEAWAYS --- */
+  takeaways: [
+    {icon:'📐', title:'Plan before build',       body:'5 phút Plan Mode tiết kiệm 30 phút build. ROI cao nhất trong toàn tool.'},
+    {icon:'🔄', title:'Verification loop bắt buộc',body:'Claude build tốt nhưng không tự verify. Bạn phải tạo feedback loop.'},
+    {icon:'⚡', title:'Skills > MCP for production',body:'MCP để prototype. Skills để production. 60 vs 20K tokens cùng chức năng.'},
+    {icon:'💰', title:'Token = tiền thực sự',     body:'Mỗi quyết định về context, MCP, model đều ảnh hưởng chi phí thực.'},
+    {icon:'🚀', title:'Sub-agents = force multiplier',body:'Thuê AI cho AI. Research 50x rẻ. Verification không bias. Build song song.'},
+  ],
+
+  init(){
+    window.addEventListener('scroll', ()=>{
+      const h = document.documentElement;
+      this.scrollPct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+      const sections = document.querySelectorAll('section[id]');
+      sections.forEach(s=>{
+        const r = s.getBoundingClientRect();
+        if(r.top <= 120 && r.bottom >= 120) this.activeSection = s.id;
+      });
+    });
+
+    document.addEventListener('DOMContentLoaded', ()=>{
+      if(window.AOS) AOS.init({duration:600, once:true, offset:60});
+      if(window.CountUp){
+        new CountUp.CountUp('stat-1', 4000000, {prefix:'$', suffix:'+', separator:','}).start();
+        new CountUp.CountUp('stat-2', 2200, {suffix:'+'}).start();
+        new CountUp.CountUp('stat-3', 36).start();
+      }
+    });
+  }
+}}
+</script>
+</body>
+</html>
